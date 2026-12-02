@@ -86,7 +86,7 @@ class Singlepost extends StatelessWidget {
                         showDialog(
                           context: context,
                           barrierColor: AppColors.modalBarrier,
-                          builder: (context) => const Guestrestrictionmodal(),
+                          builder: (context) => const Restrictionmodal(),
                         );
                       } else {
                         await Firestoreservice().likePost(
