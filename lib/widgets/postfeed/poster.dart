@@ -44,7 +44,6 @@ class _PosterState extends State<Poster> {
         spacing: 24,
         children: [
           Row(
-            mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: [
               Profileinfo(
@@ -56,15 +55,16 @@ class _PosterState extends State<Poster> {
                     Textconstants.displaynamePlaceholder,
                 hideName: true,
               ),
-              TextField(
-                controller: _textController,
-                minLines: 1,
-                maxLines: 8,
-                cursorColor: AppColors.info,
-                decoration: InputDecoration(
-                  hintText: "Whats happening...",
-                  constraints: BoxConstraints(maxWidth: 200),
-                  border: InputBorder.none,
+              Expanded(
+                child: TextField(
+                  controller: _textController,
+                  minLines: 1,
+                  maxLines: 8,
+                  cursorColor: AppColors.info,
+                  decoration: InputDecoration(
+                    hintText: "Whats happening...",
+                    border: InputBorder.none,
+                  ),
                 ),
               ),
             ],
