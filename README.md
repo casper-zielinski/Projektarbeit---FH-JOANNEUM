@@ -70,17 +70,17 @@ flutter run
 
 Jeder Flow wird testgetrieben entwickelt: Zuerst entsteht der Integrationstest, danach die Implementierung.
 
-Die Integrationstests laufen gegen den **Firebase Auth Emulator** (Port 9099), nicht gegen das echte Firebase-Projekt. Zusätzlich nötig: Firebase CLI (`firebase-tools`) und Java (für den Emulator).
+Die Integrationstests laufen gegen den **Firebase Auth Emulator** (Port 9099) und den **Cloud Firestore Emulator** (Port 8080), nicht gegen das echte Firebase-Projekt. Zusätzlich nötig: Firebase CLI (`firebase-tools`) und Java (für die Emulatoren).
 
-### 1. Auth Emulator starten
+### 1. Firebase Emulatoren starten
 
 In einem eigenen Terminal im Projektordner (Konfiguration steht in `firebase.json`):
 
 ```bash
-firebase emulators:start --only auth
+firebase emulators:start --only auth,firestore
 ```
 
-Der Emulator startet leer, der Gast-Account wird vom Test selbst angelegt. Emulator-UI: http://127.0.0.1:4000
+Die Emulatoren starten leer; der Gast-Account sowie ein initialer Test-Post werden in `setUpAll` vom Test selbst angelegt. Emulator-UI: http://127.0.0.1:4000
 
 ### 2. Tests ausführen
 
@@ -88,10 +88,11 @@ Der Emulator startet leer, der Gast-Account wird vom Test selbst angelegt. Emula
 
 ```bash
 adb reverse tcp:9099 tcp:9099
+adb reverse tcp:8080 tcp:8080
 flutter test integration_test/authflow_test.dart -d <geraete-id>
 ```
 
-`adb reverse` leitet Port 9099 des Handys an den PC weiter und muss nach jedem erneuten Anstecken des Geräts wiederholt werden. Unter Android verwendet der Test dafür automatisch den Host `127.0.0.2`: `firebase_core` schreibt `localhost` und `127.0.0.1` sonst auf `10.0.2.2` um, das es nur im Android-Emulator gibt. Zudem erlaubt das Debug-Manifest (`android/app/src/debug/AndroidManifest.xml`) unverschlüsseltes HTTP, weil der Emulator kein HTTPS spricht.
+`adb reverse` leitet die Ports 9099 (Auth) und 8080 (Firestore) des Handys an den PC weiter und muss nach jedem erneuten Anstecken des Geräts wiederholt werden. Die Tests verwenden standardmäßig `127.0.0.1` mit `automaticHostMapping: false`, damit die Firebase-Plugins die Adresse auf echten Geräten nicht automatisch auf `10.0.2.2` (nur im Android-Emulator gültig) umschreiben. Zudem erlaubt das Debug-Manifest (`android/app/src/debug/AndroidManifest.xml`) unverschlüsseltes HTTP, weil die Emulatoren kein HTTPS sprechen.
 
 **Android-Emulator (AVD):** Entweder ebenfalls `adb reverse` (wie oben) oder den Host überschreiben, z. B.
 
@@ -111,8 +112,8 @@ Der Erststart dauert wegen des Gradle-Builds mehrere Minuten, danach läuft die 
 
 | Symptom | Ursache |
 | --- | --- |
-| Sign-up/Login-Tests schlagen fehl, andere laufen | Emulator nicht erreichbar: läuft `firebase emulators:start`? `adb reverse --list` prüfen |
-| `network-request-failed` | Port-Weiterleitung fehlt oder Host wird umgeschrieben (nicht `localhost`/`127.0.0.1` auf echtem Gerät verwenden) |
+| Sign-up/Login-Tests oder Feed-Tests schlagen fehl | Auth- oder Firestore-Emulator nicht erreichbar: läuft `firebase emulators:start --only auth,firestore`? `adb reverse --list` prüfen (Ports 9099 und 8080) |
+| `network-request-failed` | Port-Weiterleitung fehlt oder falscher `EMULATOR_HOST` gesetzt (`10.0.2.2` im Emulator, `127.0.0.1` mit `adb reverse` auf echtem Gerät) |
 | `Cleartext HTTP traffic ... not permitted` | Debug-Manifest ohne `usesCleartextTraffic="true"` |
 | `Unable to find suitable Visual Studio toolchain` | Windows-Desktop-Target ohne Visual Studio, stattdessen Android-Gerät verwenden |
 
