@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'package:flutterapp/constants/textconstants.dart';
 import 'package:flutterapp/firebase_options.dart';
 import 'package:flutterapp/main.dart';
 import 'package:flutterapp/service/authservice.dart';
+import 'package:flutterapp/service/dto/authorized.dart';
+import 'package:flutterapp/service/dto/post.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'util.dart';
@@ -30,6 +33,12 @@ void main() {
       automaticHostMapping: false,
     );
 
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      emulatorHost,
+      8080,
+      automaticHostMapping: false,
+    );
+
     // The emulator starts empty, so the guest account used by
     // "Login as Guest" has to be created first.
     try {
@@ -41,6 +50,25 @@ void main() {
       if (e.code != 'email-already-in-use') rethrow;
     }
     await FirebaseAuth.instance.signOut();
+
+    // The Firestore emulator starts empty, so seed a post for feed tests
+    // (comment/like button interactions).
+    await FirebaseFirestore.instance
+        .collection('posts')
+        .doc('seed-post-1')
+        .set(
+          Post(
+            numberOfComments: 0,
+            likes: const [],
+            name: 'Test User',
+            text: 'Seeded integration test post',
+            timeStamp: DateTime.now(),
+            userFromUserTableId: 'seed-user-1',
+            userId: 'seed-user-1',
+            useremail: 'seed@example.com',
+            username: 'testuser',
+          ).toFirestore(),
+        );
   });
 
   setUp(() async {
@@ -57,7 +85,6 @@ void main() {
         expect(find.byKey(Appkeys.homePage), findsOneWidget);
         expect(find.byKey(Appkeys.unauthenticatedFooter), findsOneWidget);
         await toSettingsPage(tester);
-        await tester.pumpAndSettle();
 
         final settingsPage = find.byKey(Appkeys.settingsPage);
 
@@ -200,8 +227,12 @@ void main() {
         await tester.pumpWidget(const MyApp());
         expect(find.byKey(Appkeys.unauthenticatedFooter), findsOneWidget);
 
-        await tester.tap(find.byKey(Appkeys.commentButton).first);
-        await tester.pumpAndSettle();
+        await waitForAndTapFirst(
+          tester,
+          Appkeys.commentButton,
+          reason:
+              'posts to load before tapping comment button (unauthenticated)',
+        );
         expect(find.byKey(Appkeys.signUpOrLoginModal), findsOneWidget);
         expect(find.byKey(Appkeys.commentModal), findsNothing);
 
@@ -219,8 +250,11 @@ void main() {
         expect(find.byKey(Appkeys.signUpModal), findsNothing);
         expect(find.byKey(Appkeys.unauthenticatedFooter), findsNothing);
 
-        await tester.tap(find.byKey(Appkeys.commentButton).first);
-        await tester.pumpAndSettle();
+        await waitForAndTapFirst(
+          tester,
+          Appkeys.commentButton,
+          reason: 'posts to load before tapping comment button (authenticated)',
+        );
         expect(find.byKey(Appkeys.commentModal), findsOneWidget);
         expect(find.byKey(Appkeys.signUpOrLoginModal), findsNothing);
 
@@ -271,14 +305,19 @@ void main() {
       await tester.tap(find.byKey(Appkeys.loginAsGuestButton));
       await pumpUntil(
         tester,
-        () => find.byKey(Appkeys.unauthenticatedFooter).evaluate().isEmpty,
-        reason: 'guest login to finish',
+        () =>
+            find.byKey(Appkeys.unauthenticatedFooter).evaluate().isEmpty &&
+            Authorized.isGuest,
+        reason: 'guest login to finish (footer authenticated and guest flag set)',
       );
       expect(find.byKey(Appkeys.unauthenticatedFooter), findsNothing);
       expect(find.byKey(Appkeys.homePage), findsOneWidget);
 
-      await tester.tap(find.byKey(Appkeys.commentButton).first);
-      await tester.pumpAndSettle();
+      await waitForAndTapFirst(
+        tester,
+        Appkeys.commentButton,
+        reason: 'posts to load before tapping comment button as guest',
+      );
       expect(find.byKey(Appkeys.guestRestrictionModal), findsOneWidget);
       expect(find.byKey(Appkeys.commentModal), findsNothing);
       expect(find.byKey(Appkeys.signUpOrLoginModal), findsNothing);
@@ -289,8 +328,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(Appkeys.guestRestrictionModal), findsNothing);
 
-      await tester.tap(find.byKey(Appkeys.likeButton).first);
-      await tester.pumpAndSettle();
+      await waitForAndTapFirst(
+        tester,
+        Appkeys.likeButton,
+        reason: 'posts to load before tapping like button as guest',
+      );
       expect(find.byKey(Appkeys.guestRestrictionModal), findsOneWidget);
 
       Navigator.of(
