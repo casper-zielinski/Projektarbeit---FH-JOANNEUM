@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/appcolors.dart';
-import 'package:flutterapp/service/authservice.dart';
 import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/service/dto/post.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
