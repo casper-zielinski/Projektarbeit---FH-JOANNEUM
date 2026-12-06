@@ -1,80 +1,29 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/textconstants.dart';
-import 'package:flutterapp/firebase_options.dart';
 import 'package:flutterapp/main.dart';
 import 'package:flutterapp/service/authservice.dart';
 import 'package:flutterapp/service/dto/authorized.dart';
-import 'package:flutterapp/service/dto/post.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'firebase_emulator_setup.dart';
 import 'util.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  const emulatorHost = String.fromEnvironment(
-    'EMULATOR_HOST',
-    defaultValue: '127.0.0.1',
-  );
-
   setUpAll(() async {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-
-    await FirebaseAuth.instance.useAuthEmulator(
-      emulatorHost,
-      9099,
-      automaticHostMapping: false,
-    );
-
-    FirebaseFirestore.instance.useFirestoreEmulator(
-      emulatorHost,
-      8080,
-      automaticHostMapping: false,
-    );
-
-    // The emulator starts empty, so the guest account used by
-    // "Login as Guest" has to be created first.
-    try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: AuthService.guestUserEmail,
-        password: AuthService.guestUserPassword,
-      );
-    } on FirebaseAuthException catch (e) {
-      if (e.code != 'email-already-in-use') rethrow;
-    }
-    await FirebaseAuth.instance.signOut();
-
-    // The Firestore emulator starts empty, so seed a post for feed tests
-    // (comment/like button interactions).
-    await FirebaseFirestore.instance
-        .collection('posts')
-        .doc('seed-post-1')
-        .set(
-          Post(
-            numberOfComments: 0,
-            likes: const [],
-            name: 'Test User',
-            text: 'Seeded integration test post',
-            timeStamp: DateTime.now(),
-            userFromUserTableId: 'seed-user-1',
-            userId: 'seed-user-1',
-            useremail: 'seed@example.com',
-            username: 'testuser',
-          ).toFirestore(),
-        );
+    await FirebaseEmulatorSetup.initialize();
+    await FirebaseEmulatorSetup.ensureGuestUser();
+    await FirebaseEmulatorSetup.seedInitialPost();
   });
 
   setUp(() async {
     // AuthService.signOut also resets the static Authorized flags, so a failed
     // test cannot leak its (guest/authenticated) state into the next one.
     await AuthService().signOut();
+    await FirebaseEmulatorSetup.clearCollection('users');
   });
 
   group('end-to-end test', () {
@@ -308,7 +257,8 @@ void main() {
         () =>
             find.byKey(Appkeys.unauthenticatedFooter).evaluate().isEmpty &&
             Authorized.isGuest,
-        reason: 'guest login to finish (footer authenticated and guest flag set)',
+        reason:
+            'guest login to finish (footer authenticated and guest flag set)',
       );
       expect(find.byKey(Appkeys.unauthenticatedFooter), findsNothing);
       expect(find.byKey(Appkeys.homePage), findsOneWidget);
