@@ -89,7 +89,8 @@ Die Emulatoren starten leer; der Gast-Account sowie ein initialer Test-Post werd
 ```bash
 adb reverse tcp:9099 tcp:9099
 adb reverse tcp:8080 tcp:8080
-flutter test integration_test/authflow_test.dart -d <geraete-id>
+flutter test integration_test/auth_flow/auth_flow_test.dart -d <geraete-id>
+flutter test integration_test/post_flow/post_flow_test.dart -d <geraete-id>
 ```
 
 `adb reverse` leitet die Ports 9099 (Auth) und 8080 (Firestore) des Handys an den PC weiter und muss nach jedem erneuten Anstecken des Geräts wiederholt werden. Die Tests verwenden standardmäßig `127.0.0.1` mit `automaticHostMapping: false`, damit die Firebase-Plugins die Adresse auf echten Geräten nicht automatisch auf `10.0.2.2` (nur im Android-Emulator gültig) umschreiben. Zudem erlaubt das Debug-Manifest (`android/app/src/debug/AndroidManifest.xml`) unverschlüsseltes HTTP, weil die Emulatoren kein HTTPS sprechen.
@@ -97,7 +98,7 @@ flutter test integration_test/authflow_test.dart -d <geraete-id>
 **Android-Emulator (AVD):** Entweder ebenfalls `adb reverse` (wie oben) oder den Host überschreiben, z. B.
 
 ```bash
-flutter test integration_test/authflow_test.dart -d <emulator-id> --dart-define=EMULATOR_HOST=10.0.2.2
+flutter test integration_test/auth_flow/auth_flow_test.dart -d <emulator-id> --dart-define=EMULATOR_HOST=10.0.2.2
 ```
 
 **Alle Integrationstests:**

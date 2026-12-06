@@ -55,7 +55,7 @@ class FirebaseEmulatorSetup {
     await FirebaseAuth.instance.signOut();
   }
 
-  /// Idempotently seeds an initial test post (e.g. for authflow_test).
+  /// Idempotently seeds an initial test post (e.g. for auth_flow_test).
   static Future<void> seedInitialPost() async {
     await FirebaseFirestore.instance
         .collection('posts')

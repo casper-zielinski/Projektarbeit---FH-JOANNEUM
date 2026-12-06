@@ -4,8 +4,9 @@ import 'package:flutterapp/main.dart';
 import 'package:flutterapp/service/authservice.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'firebase_emulator_setup.dart';
-import 'util.dart';
+import '../firebase_emulator_setup.dart';
+import '../util.dart';
+import 'post_flow_util.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
