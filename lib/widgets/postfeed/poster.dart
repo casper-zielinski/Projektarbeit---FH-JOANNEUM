@@ -87,7 +87,7 @@ class _PosterState extends State<Poster> {
                       icon: Icon(Icons.email, size: 20),
                       onPressed: () async {
                         if (value.text.isNotEmpty) {
-                          await Toastservice().useToast(
+                          final success = await Toastservice().useToast(
                             context,
                             "Post send successfully",
                             "Error sending Post",
@@ -100,6 +100,9 @@ class _PosterState extends State<Poster> {
                               );
                             },
                           );
+                          if (success && mounted) {
+                            _textController.clear();
+                          }
                         }
                       },
                       padding: EdgeInsets.symmetric(

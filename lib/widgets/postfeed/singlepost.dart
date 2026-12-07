@@ -119,7 +119,7 @@ class Singlepost extends StatelessWidget {
                     showDialog(
                       context: context,
                       barrierColor: AppColors.modalBarrier,
-                      builder: (context) => const Commentmodal(),
+                      builder: (context) => Commentmodal(post: post),
                     );
                   }
                 },
