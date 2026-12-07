@@ -3,6 +3,7 @@ import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/comment.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
+import 'package:flutterapp/widgets/postfeed/singlecomment.dart';
 
 class CommentsList extends StatefulWidget {
   final String postId;
@@ -78,18 +79,7 @@ class _CommentsListState extends State<CommentsList> {
           itemCount: comments.length,
           itemBuilder: (context, index) {
             final comment = comments[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-              child: Text(
-                comment.text,
-                key: Appkeys.commentText,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
-                ),
-                softWrap: true,
-              ),
-            );
+            return SingleComment(comment: comment, postId: widget.postId);
           },
         );
       },

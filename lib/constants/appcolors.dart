@@ -18,6 +18,7 @@ class AppColors {
   static const Color avatarPlaceholder = Color(0xFF9CA3AF);
   static const Color iconDefault = Color(0xFF000000);
   static const Color border = Color(0xFF3B82F6);
+  static const Color borderSecondary = Color(0xFF93C5FD);
   static const Color topBar = Color(0xFF1F2937);
   static const Color modalBarrier = Color(0x99000000);
   static const Color modalBackground = Color(0xFF1D232A);
