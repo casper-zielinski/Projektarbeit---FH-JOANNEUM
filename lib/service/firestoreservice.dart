@@ -47,24 +47,56 @@ class Firestoreservice {
     required UserDto? userDto,
     required String text,
   }) async {
-    if (userDto != null) {
-      UserDto user = userDto;
+    final trimmedText = text.trim();
+
+    if (trimmedText.isEmpty) {
+      throw const FirestoreException('Post cannot be empty.');
+    }
+    if (trimmedText.length > 780) {
+      throw const FirestoreException(
+        'Post is too long! Keep it under 780 characters.',
+      );
+    }
+    if (userDto == null) {
+      throw const FirestoreException(
+        'Could not send post, no user was found. Please log in again.',
+      );
+    }
+
+    try {
       await _postsRef.add(
         Post(
           numberOfComments: 0,
-          likes: List.empty(),
-          name: user.name,
-          text: text,
+          likes: const [],
+          name: userDto.name,
+          text: trimmedText,
           timeStamp: DateTime.now(),
-          userFromUserTableId: user.id ?? user.uid,
-          userId: user.uid,
-          useremail: user.email,
-          username: user.username,
+          userFromUserTableId: userDto.id ?? userDto.uid,
+          userId: userDto.uid,
+          useremail: userDto.email,
+          username: userDto.username,
         ),
       );
-    } else {
+    } on FirebaseException catch (e) {
+      switch (e.code) {
+        case 'permission-denied':
+          throw const FirestoreException(
+            'You do not have permission to publish a post.',
+          );
+        case 'unavailable':
+          throw const FirestoreException(
+            'Network error. Please check your internet connection.',
+          );
+        default:
+          throw FirestoreException(
+            'Could not send post: ${e.message ?? e.code}',
+          );
+      }
+    } on FirestoreException {
+      rethrow;
+    } catch (_) {
       throw const FirestoreException(
-        'Could not send post, no user was found. Please log in again.',
+        'Could not send post for an unknown reason, please try again.',
       );
     }
   }

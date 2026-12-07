@@ -85,7 +85,7 @@ class Unauthicatedfooter extends StatelessWidget {
                     () async {
                       return await AuthService().logInAsGuest();
                     },
-                    dontCloseContext: true,
+                    closeOnSuccess: false,
                   );
                 },
               ),
