@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appkeys.dart';
@@ -8,22 +10,36 @@ import 'package:flutterapp/service/firestoreservice.dart';
 import 'package:flutterapp/widgets/modal/commentmodal.dart';
 import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
 import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
+import 'package:flutterapp/widgets/postfeed/commentslist.dart';
 import 'package:flutterapp/widgets/postfeed/postactionbutton.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
-class Singlepost extends StatelessWidget {
+class Singlepost extends StatefulWidget {
   final Post post;
   final bool showBorder;
   const Singlepost({super.key, required this.post, required this.showBorder});
 
   @override
+  State<Singlepost> createState() => _SinglepostState();
+}
+
+class _SinglepostState extends State<Singlepost> {
+  bool _showComments = false;
+
+  void _toggleComments() {
+    setState(() => _showComments = !_showComments);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final post = widget.post;
+
     return Container(
       margin: EdgeInsets.all(0),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: showBorder
+        border: widget.showBorder
             ? Border(bottom: BorderSide(width: 2, color: AppColors.border))
             : null,
       ),
@@ -129,23 +145,49 @@ class Singlepost extends StatelessWidget {
               PostActionButton(icon: Icons.save_alt),
             ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              TextButton(
-                onPressed: () {},
-                child: Text(
-                  "Show Comments",
-                  style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
-                ),
+          InkWell(
+            key: Appkeys.toggleCommentsButton,
+            borderRadius: BorderRadius.circular(8),
+            onTap: _toggleComments,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Text(
+                    _showComments ? "Hide Comments" : "Show Comments",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Badge(
+                    backgroundColor: AppColors.info,
+                    label: Text(
+                      post.numberOfComments.toString(),
+                      key: Appkeys.commentCountBadge,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: Transform.rotate(
+                      angle: _showComments ? math.pi : 0,
+                      child: const Icon(
+                        Icons.arrow_drop_down_circle_outlined,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.arrow_drop_down_circle_outlined),
-              ),
-            ],
+            ),
           ),
+          if (_showComments && (post.id?.isNotEmpty ?? false))
+            CommentsList(postId: post.id!),
         ],
       ),
     );
