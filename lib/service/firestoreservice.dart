@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutterapp/service/Exceptions/firestoreexception.dart';
+import 'package:flutterapp/service/dto/comment.dart';
 import 'package:flutterapp/service/dto/post.dart';
 import 'package:flutterapp/service/dto/user.dart';
 
@@ -18,8 +19,25 @@ class Firestoreservice {
         toFirestore: (user, _) => user.toFirestore(),
       );
 
+  CollectionReference<Comment> _commentsRef(String postId) {
+    return _postsRef
+        .doc(postId)
+        .collection('comments')
+        .withConverter<Comment>(
+          fromFirestore: (snapshot, _) => Comment.fromFirestore(snapshot),
+          toFirestore: (comment, _) => comment.toFirestore(),
+        );
+  }
+
   Stream<List<Post>> getPostsStream() {
     return _postsRef
+        .orderBy('timeStamp', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
+
+  Stream<List<Comment>> getCommentsStream(String postId) {
+    return _commentsRef(postId)
         .orderBy('timeStamp', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
@@ -66,6 +84,78 @@ class Firestoreservice {
       await docRef.update({
         'likes': FieldValue.arrayUnion([useremail]),
       });
+    }
+  }
+
+  Future<void> sendComment({
+    required String postId,
+    required UserDto? userDto,
+    required String text,
+  }) async {
+    final trimmedText = text.trim();
+
+    if (postId.trim().isEmpty) {
+      throw const FirestoreException(
+        'Could not send comment: invalid post reference.',
+      );
+    }
+    if (trimmedText.isEmpty) {
+      throw const FirestoreException('Comment cannot be empty.');
+    }
+    if (trimmedText.length > 780) {
+      throw const FirestoreException(
+        'Comment is too long! Keep it under 780 characters.',
+      );
+    }
+    if (userDto == null) {
+      throw const FirestoreException(
+        'Could not send comment, no user was found. Please log in again.',
+      );
+    }
+
+    try {
+      await _commentsRef(postId).add(
+        Comment(
+          numberOfReplies: 0,
+          likes: const [],
+          name: userDto.name,
+          text: trimmedText,
+          timeStamp: DateTime.now(),
+          userFromUserTableId: userDto.id ?? userDto.uid,
+          userId: userDto.uid,
+          useremail: userDto.email,
+          username: userDto.username,
+        ),
+      );
+
+      await _postsRef.doc(postId).update({
+        'NumberOfComments': FieldValue.increment(1),
+      });
+    } on FirebaseException catch (e) {
+      switch (e.code) {
+        case 'permission-denied':
+          throw const FirestoreException(
+            'You do not have permission to post a comment.',
+          );
+        case 'not-found':
+          throw const FirestoreException(
+            'The post you are trying to comment on no longer exists.',
+          );
+        case 'unavailable':
+          throw const FirestoreException(
+            'Network error. Please check your internet connection.',
+          );
+        default:
+          throw FirestoreException(
+            'Could not send comment: ${e.message ?? e.code}',
+          );
+      }
+    } on FirestoreException {
+      rethrow;
+    } catch (_) {
+      throw const FirestoreException(
+        'Could not send comment for an unknown reason, please try again.',
+      );
     }
   }
 
