@@ -114,55 +114,46 @@ class Toastservice {
                   vertical: 12,
                 ),
                 child: Material(
-                  color: Colors.transparent,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSuccess ? AppColors.guestTeal : AppColors.error,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 10,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          isSuccess
-                              ? Icons.check_circle_outline
-                              : Icons.error_outline,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            message,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                  color: isSuccess ? AppColors.guestTeal : AppColors.error,
+                  borderRadius: BorderRadius.circular(12),
+                  elevation: 6,
+                  shadowColor: const Color(0x55000000),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: dismiss,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isSuccess
+                                ? Icons.check_circle_outline
+                                : Icons.error_outline,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              message,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          icon: const Icon(
+                          const SizedBox(width: 4),
+                          const Icon(
                             Icons.close,
                             color: Colors.white,
-                            size: 18,
+                            size: 20,
                           ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          visualDensity: VisualDensity.compact,
-                          onPressed: dismiss,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
