@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutterapp/service/Exceptions/firestoreexception.dart';
 import 'package:flutterapp/service/dto/comment.dart';
 import 'package:flutterapp/service/dto/post.dart';
+import 'package:flutterapp/service/dto/reply.dart';
+import 'package:flutterapp/service/dto/replyto.dart';
 import 'package:flutterapp/service/dto/user.dart';
 
 class Firestoreservice {
@@ -29,6 +31,16 @@ class Firestoreservice {
         );
   }
 
+  CollectionReference<Reply> _repliesRef(String postId, String commentId) {
+    return _commentsRef(postId)
+        .doc(commentId)
+        .collection('replys')
+        .withConverter<Reply>(
+          fromFirestore: (snapshot, _) => Reply.fromFirestore(snapshot),
+          toFirestore: (reply, _) => reply.toFirestore(),
+        );
+  }
+
   Stream<List<Post>> getPostsStream() {
     return _postsRef
         .orderBy('timeStamp', descending: true)
@@ -39,6 +51,13 @@ class Firestoreservice {
   Stream<List<Comment>> getCommentsStream(String postId) {
     return _commentsRef(postId)
         .orderBy('timeStamp', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
+
+  Stream<List<Reply>> getRepliesStream(String postId, String commentId) {
+    return _repliesRef(postId, commentId)
+        .orderBy('timeStamp', descending: false)
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
@@ -187,6 +206,89 @@ class Firestoreservice {
     } catch (_) {
       throw const FirestoreException(
         'Could not send comment for an unknown reason, please try again.',
+      );
+    }
+  }
+
+  Future<void> sendReply({
+    required String postId,
+    required String commentId,
+    required UserDto? userDto,
+    required String text,
+    required ReplyTo replyTo,
+  }) async {
+    final trimmedText = text.trim();
+
+    if (postId.trim().isEmpty || commentId.trim().isEmpty) {
+      throw const FirestoreException(
+        'Could not send reply: invalid post or comment reference.',
+      );
+    }
+    if (trimmedText.isEmpty) {
+      throw const FirestoreException('Reply cannot be empty.');
+    }
+    if (trimmedText.length > 780) {
+      throw const FirestoreException(
+        'Reply is too long! Keep it under 780 characters.',
+      );
+    }
+    if (userDto == null) {
+      throw const FirestoreException(
+        'Could not send reply, no user was found. Please log in again.',
+      );
+    }
+
+    try {
+      await _repliesRef(postId, commentId).add(
+        Reply(
+          numberOfReplies: 0,
+          likes: const [],
+          name: userDto.name,
+          text: trimmedText,
+          timeStamp: DateTime.now(),
+          userFromUserTableId: userDto.id ?? userDto.uid,
+          userId: userDto.uid,
+          useremail: userDto.email,
+          username: userDto.username,
+          replyTo: ReplyTo(
+            userId: replyTo.userId,
+            userName: replyTo.userName,
+            userUsername: replyTo.userUsername,
+            textToReplyTo: replyTo.textToReplyTo,
+            postId: postId,
+            commentId: commentId,
+            replyId: replyTo.replyId,
+          ),
+        ),
+      );
+
+      await _commentsRef(postId).doc(commentId).update({
+        'NumberOfReplys': FieldValue.increment(1),
+      });
+    } on FirebaseException catch (e) {
+      switch (e.code) {
+        case 'permission-denied':
+          throw const FirestoreException(
+            'You do not have permission to post a reply.',
+          );
+        case 'not-found':
+          throw const FirestoreException(
+            'The comment you are trying to reply to no longer exists.',
+          );
+        case 'unavailable':
+          throw const FirestoreException(
+            'Network error. Please check your internet connection.',
+          );
+        default:
+          throw FirestoreException(
+            'Could not send reply: ${e.message ?? e.code}',
+          );
+      }
+    } on FirestoreException {
+      rethrow;
+    } catch (_) {
+      throw const FirestoreException(
+        'Could not send reply for an unknown reason, please try again.',
       );
     }
   }
