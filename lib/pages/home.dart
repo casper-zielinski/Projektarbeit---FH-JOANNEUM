@@ -4,6 +4,7 @@ import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/postfeedpage.dart';
 import 'package:flutterapp/service/dto/post.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
+import 'package:flutterapp/widgets/postfeed/emptystate.dart';
 import 'package:flutterapp/widgets/postfeed/poster.dart';
 import 'package:flutterapp/widgets/postfeed/postfeedheader.dart';
 import 'package:flutterapp/widgets/postfeed/singlepost.dart';
@@ -40,6 +41,10 @@ class _HomeState extends State<Home> {
             stream: _postsStream,
             builder: (context, snapshot) {
               final posts = snapshot.data ?? [];
+
+              if (posts.isEmpty) {
+                return const EmptyState(text: 'No Posts');
+              }
 
               return ListView.builder(
                 itemCount: posts.length,

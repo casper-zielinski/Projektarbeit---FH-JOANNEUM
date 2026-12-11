@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appkeys.dart';
@@ -13,6 +11,7 @@ import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 import 'package:flutterapp/widgets/postfeed/commentslist.dart';
 import 'package:flutterapp/widgets/postfeed/postactionbutton.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
+import 'package:flutterapp/widgets/postfeed/togglecountbutton.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class Singlepost extends StatefulWidget {
@@ -145,46 +144,13 @@ class _SinglepostState extends State<Singlepost> {
               PostActionButton(icon: Icons.save_alt),
             ],
           ),
-          InkWell(
+          ToggleCountButton(
             key: Appkeys.toggleCommentsButton,
-            borderRadius: BorderRadius.circular(8),
+            badgeKey: Appkeys.commentCountBadge,
+            text: _showComments ? 'Hide Comments' : 'Show Comments',
+            count: post.numberOfComments,
+            isExpanded: _showComments,
             onTap: _toggleComments,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Text(
-                    _showComments ? "Hide Comments" : "Show Comments",
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Badge(
-                    backgroundColor: AppColors.info,
-                    label: Text(
-                      post.numberOfComments.toString(),
-                      key: Appkeys.commentCountBadge,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    child: Transform.rotate(
-                      angle: _showComments ? math.pi : 0,
-                      child: const Icon(
-                        Icons.arrow_drop_down_circle_outlined,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
           if (_showComments && (post.id?.isNotEmpty ?? false))
             CommentsList(postId: post.id!),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/service/dto/reply.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
+import 'package:flutterapp/widgets/postfeed/emptystate.dart';
 import 'package:flutterapp/widgets/postfeed/singlereply.dart';
 
 class RepliesList extends StatefulWidget {
@@ -73,7 +74,7 @@ class _RepliesListState extends State<RepliesList> {
 
         final replies = snapshot.data ?? [];
         if (replies.isEmpty) {
-          return const SizedBox.shrink();
+          return const EmptyState(text: 'No Replies');
         }
 
         return ListView.builder(

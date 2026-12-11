@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
@@ -13,6 +11,7 @@ import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 import 'package:flutterapp/widgets/postfeed/postactionbutton.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
 import 'package:flutterapp/widgets/postfeed/replieslist.dart';
+import 'package:flutterapp/widgets/postfeed/togglecountbutton.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class SingleComment extends StatefulWidget {
@@ -170,46 +169,16 @@ class _SingleCommentState extends State<SingleComment> {
                     }
                   },
                 ),
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: _toggleReplies,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
-                      children: [
-                        Text(
-                          _showReplies ? 'Hide Replies' : 'Show Replies',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Badge(
-                          backgroundColor: AppColors.info,
-                          label: Text(
-                            comment.numberOfReplies.toString(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          child: Transform.rotate(
-                            angle: _showReplies ? math.pi : 0,
-                            child: const Icon(
-                              Icons.arrow_drop_down_circle_outlined,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                ToggleCountButton(
+                  text: _showReplies ? 'Hide Replies' : 'Show Replies',
+                  count: comment.numberOfReplies,
+                  isExpanded: _showReplies,
+                  iconSize: 20,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
                   ),
+                  onTap: _toggleReplies,
                 ),
               ],
             ),

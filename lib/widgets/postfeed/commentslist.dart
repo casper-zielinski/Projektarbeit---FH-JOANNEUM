@@ -3,6 +3,7 @@ import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/comment.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
+import 'package:flutterapp/widgets/postfeed/emptystate.dart';
 import 'package:flutterapp/widgets/postfeed/singlecomment.dart';
 
 class CommentsList extends StatefulWidget {
@@ -62,13 +63,9 @@ class _CommentsListState extends State<CommentsList> {
 
         final comments = snapshot.data ?? [];
         if (comments.isEmpty) {
-          return const Padding(
+          return const EmptyState(
             key: Appkeys.noCommentsPlaceholder,
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No Comments',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-            ),
+            text: 'No Comments',
           );
         }
 
