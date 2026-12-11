@@ -170,6 +170,8 @@ class _SingleCommentState extends State<SingleComment> {
                   },
                 ),
                 ToggleCountButton(
+                  key: Appkeys.toggleRepliesButton,
+                  badgeKey: Appkeys.replyCountBadge,
                   text: _showReplies ? 'Hide Replies' : 'Show Replies',
                   count: comment.numberOfReplies,
                   isExpanded: _showReplies,

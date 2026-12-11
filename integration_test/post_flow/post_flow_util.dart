@@ -121,6 +121,8 @@ Future<void> submitReply(
 
 const String showCommentsLabel = 'Show Comments';
 const String hideCommentsLabel = 'Hide Comments';
+const String showRepliesLabel = 'Show Replies';
+const String hideRepliesLabel = 'Hide Replies';
 
 Future<void> ensureCommentsShown(
   WidgetTester tester, {
@@ -137,6 +139,24 @@ Future<void> ensureCommentsShown(
     await tapVisible(tester, toggle);
   }
   expect(containsText(toggle, hideCommentsLabel), isTrue);
+}
+
+Future<void> ensureRepliesShown(
+  WidgetTester tester, {
+  int commentIndex = 0,
+}) async {
+  await pumpUntil(
+    tester,
+    () =>
+        find.byKey(Appkeys.toggleRepliesButton).evaluate().length >
+        commentIndex,
+    reason: 'reply toggle of comment $commentIndex to be visible',
+  );
+  final toggle = find.byKey(Appkeys.toggleRepliesButton).at(commentIndex);
+  if (containsText(toggle, showRepliesLabel)) {
+    await tapVisible(tester, toggle);
+  }
+  expect(containsText(toggle, hideRepliesLabel), isTrue);
 }
 
 Element nearestListView(WidgetTester tester, Finder finder) => tester.element(

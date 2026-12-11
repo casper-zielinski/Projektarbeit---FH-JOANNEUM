@@ -71,6 +71,8 @@ class Appkeys {
   static const commentLikeCount = Key('comment_like_count');
   static const commentLikeButton = Key('comment_like_button');
   static const commentReplyButton = Key('comment_reply_button');
+  static const toggleRepliesButton = Key('toggle_replies_button');
+  static const replyCountBadge = Key('reply_count_badge');
 
   // Single reply
   static const replyAuthorProfileName = Key('reply_author_profile_name');

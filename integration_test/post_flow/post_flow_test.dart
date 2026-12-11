@@ -170,6 +170,15 @@ void main() {
 
       await waitForKeyText(
         tester,
+        Appkeys.replyCountBadge,
+        '1',
+        reason: 'reply count badge to be 1',
+      );
+      expect(find.text(replyText), findsNothing);
+
+      await ensureRepliesShown(tester);
+      await waitForKeyText(
+        tester,
         Appkeys.replyText,
         replyText,
         reason: 'reply of B to be shown',
@@ -206,10 +215,10 @@ void main() {
       await submitComment(tester, commentText);
       await logOutAndGoHome(tester);
 
-      // User B replies to A's comment.
       await signUpNewUser(tester, username: replierB);
       await ensureCommentsShown(tester);
       await submitReply(tester, replyB, openButton: Appkeys.commentReplyButton);
+      await ensureRepliesShown(tester);
       await waitForKeyText(
         tester,
         Appkeys.replyText,
@@ -218,7 +227,6 @@ void main() {
       );
       await logOutAndGoHome(tester);
 
-      // User A replies to B's reply.
       await logInAs(
         tester,
         email: credentialsA.email,
@@ -226,6 +234,7 @@ void main() {
       );
       await goHome(tester);
       await ensureCommentsShown(tester);
+      await ensureRepliesShown(tester);
       await submitReply(tester, replyA, openButton: Appkeys.replyCommentButton);
 
       await pumpUntil(
@@ -323,6 +332,7 @@ void main() {
         replyText,
         openButton: Appkeys.commentReplyButton,
       );
+      await ensureRepliesShown(tester);
       await waitForKeyText(
         tester,
         Appkeys.replyText,
@@ -334,7 +344,10 @@ void main() {
         tester,
         likeKey: Appkeys.replyLikeButton,
         countKey: Appkeys.replyLikeCount,
-        prepareView: () => ensureCommentsShown(tester),
+        prepareView: () async {
+          await ensureCommentsShown(tester);
+          await ensureRepliesShown(tester);
+        },
       );
     });
   });
