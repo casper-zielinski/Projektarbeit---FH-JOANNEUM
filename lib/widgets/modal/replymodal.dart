@@ -4,6 +4,7 @@ import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/replyto.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
+import 'package:flutterapp/service/toastservice.dart';
 import 'package:flutterapp/widgets/rectangleiconbutton.dart';
 
 class Replymodal extends StatefulWidget {
@@ -42,25 +43,29 @@ class _ReplymodalState extends State<Replymodal> {
     if (text.isEmpty || _isSubmitting) return;
 
     setState(() => _isSubmitting = true);
-    try {
-      final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-      final userDto = await Firestoreservice().getUser(uid);
-      await Firestoreservice().sendReply(
-        postId: widget.postId,
-        commentId: widget.commentId,
-        userDto: userDto,
-        text: text,
-        replyTo: widget.replyTo,
-      );
-      if (mounted) {
+    final success = await Toastservice().useToast(
+      context,
+      'Reply sent successfully',
+      'Error sending reply',
+      () async {
+        final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+        final userDto = await Firestoreservice().getUser(uid);
+        await Firestoreservice().sendReply(
+          postId: widget.postId,
+          commentId: widget.commentId,
+          userDto: userDto,
+          text: text,
+          replyTo: widget.replyTo,
+        );
+      },
+      closeOnSuccess: true,
+    );
+
+    if (mounted) {
+      if (success) {
         _textController.clear();
-        Navigator.of(context).pop();
       }
-    } catch (_) {
-    } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
+      setState(() => _isSubmitting = false);
     }
   }
 
