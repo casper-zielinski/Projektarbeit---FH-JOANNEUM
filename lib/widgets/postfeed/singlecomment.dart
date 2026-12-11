@@ -1,16 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/service/dto/comment.dart';
+import 'package:flutterapp/service/dto/replyto.dart';
 import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
+import 'package:flutterapp/widgets/modal/replymodal.dart';
 import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 import 'package:flutterapp/widgets/postfeed/postactionbutton.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
+import 'package:flutterapp/widgets/postfeed/replieslist.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
-class SingleComment extends StatelessWidget {
+class SingleComment extends StatefulWidget {
   final Comment comment;
   final String postId;
 
@@ -21,7 +26,20 @@ class SingleComment extends StatelessWidget {
   });
 
   @override
+  State<SingleComment> createState() => _SingleCommentState();
+}
+
+class _SingleCommentState extends State<SingleComment> {
+  bool _showReplies = false;
+
+  void _toggleReplies() {
+    setState(() => _showReplies = !_showReplies);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final comment = widget.comment;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       decoration: const BoxDecoration(
@@ -132,12 +150,29 @@ class SingleComment extends StatelessWidget {
                         barrierColor: AppColors.modalBarrier,
                         builder: (context) => const Restrictionmodal(),
                       );
+                    } else if (comment.id != null && comment.id!.isNotEmpty) {
+                      showDialog(
+                        context: context,
+                        barrierColor: AppColors.modalBarrier,
+                        builder: (context) => Replymodal(
+                          postId: widget.postId,
+                          commentId: comment.id!,
+                          replyTo: ReplyTo(
+                            userId: comment.userId,
+                            userName: comment.name,
+                            userUsername: comment.username,
+                            textToReplyTo: comment.text,
+                            postId: widget.postId,
+                            commentId: comment.id,
+                          ),
+                        ),
+                      );
                     }
                   },
                 ),
                 InkWell(
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () {},
+                  onTap: _toggleReplies,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -147,9 +182,9 @@ class SingleComment extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 6,
                       children: [
-                        const Text(
-                          'Show Replies',
-                          style: TextStyle(
+                        Text(
+                          _showReplies ? 'Hide Replies' : 'Show Replies',
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textPrimary,
                           ),
@@ -164,9 +199,12 @@ class SingleComment extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          child: const Icon(
-                            Icons.arrow_drop_down_circle_outlined,
-                            size: 20,
+                          child: Transform.rotate(
+                            angle: _showReplies ? math.pi : 0,
+                            child: const Icon(
+                              Icons.arrow_drop_down_circle_outlined,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ],
@@ -176,6 +214,8 @@ class SingleComment extends StatelessWidget {
               ],
             ),
           ),
+          if (_showReplies && (comment.id?.isNotEmpty ?? false))
+            RepliesList(postId: widget.postId, commentId: comment.id!),
         ],
       ),
     );
