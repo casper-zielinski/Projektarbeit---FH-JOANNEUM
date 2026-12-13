@@ -138,6 +138,66 @@ class Firestoreservice {
     }
   }
 
+  Future<void> likeComment(
+    String postId,
+    String commentId,
+    String useremail,
+  ) async {
+    if (postId.trim().isEmpty || commentId.trim().isEmpty) {
+      throw const FirestoreException(
+        'Could not like comment: invalid reference.',
+      );
+    }
+    if (useremail.trim().isEmpty) {
+      throw const FirestoreException(
+        'Could not like comment, no user was found. Please log in again.',
+      );
+    }
+
+    try {
+      final docRef = _commentsRef(postId).doc(commentId);
+      final commentSnapshot = await docRef.get();
+      if (!commentSnapshot.exists) return;
+
+      final List<String> likes = commentSnapshot.data()?.likes ?? [];
+
+      if (likes.contains(useremail)) {
+        await docRef.update({
+          'likes': FieldValue.arrayRemove([useremail]),
+        });
+      } else {
+        await docRef.update({
+          'likes': FieldValue.arrayUnion([useremail]),
+        });
+      }
+    } on FirebaseException catch (e) {
+      switch (e.code) {
+        case 'permission-denied':
+          throw const FirestoreException(
+            'You do not have permission to like this comment.',
+          );
+        case 'not-found':
+          throw const FirestoreException(
+            'The comment you are trying to like no longer exists.',
+          );
+        case 'unavailable':
+          throw const FirestoreException(
+            'Network error. Please check your internet connection.',
+          );
+        default:
+          throw FirestoreException(
+            'Could not like comment: ${e.message ?? e.code}',
+          );
+      }
+    } on FirestoreException {
+      rethrow;
+    } catch (_) {
+      throw const FirestoreException(
+        'Could not like comment for an unknown reason, please try again.',
+      );
+    }
+  }
+
   Future<void> sendComment({
     required String postId,
     required UserDto? userDto,
