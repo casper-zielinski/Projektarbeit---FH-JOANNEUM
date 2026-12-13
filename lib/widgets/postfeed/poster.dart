@@ -4,7 +4,6 @@ import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/textconstants.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
-import 'package:flutterapp/service/toastservice.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
 import 'package:flutterapp/widgets/rectangleiconbutton.dart';
 
@@ -91,19 +90,18 @@ class _PosterState extends State<Poster> {
                       icon: Icon(Icons.email, size: 20),
                       onPressed: () async {
                         if (value.text.isNotEmpty) {
-                          final success = await Toastservice().useToast(
-                            context,
-                            "Post send successfully",
-                            "Error sending Post",
-                            () async {
-                              await Firestoreservice().sendPost(
-                                userDto: await Firestoreservice().getUser(
-                                  widget.user?.uid ?? "",
-                                ),
-                                text: value.text,
+                          final success = await Firestoreservice()
+                              .submitWithUser(
+                                context: context,
+                                successMessage: "Post send successfully",
+                                errorMessage: "Error sending Post",
+                                closeOnSuccess: false,
+                                action: (userDto) => Firestoreservice()
+                                    .sendPost(
+                                      userDto: userDto,
+                                      text: value.text,
+                                    ),
                               );
-                            },
-                          );
                           if (success && mounted) {
                             _textController.clear();
                           }

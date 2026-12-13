@@ -1,10 +1,19 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/service/Exceptions/firestoreexception.dart';
+import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/service/dto/comment.dart';
 import 'package:flutterapp/service/dto/post.dart';
 import 'package:flutterapp/service/dto/reply.dart';
 import 'package:flutterapp/service/dto/replyto.dart';
 import 'package:flutterapp/service/dto/user.dart';
+import 'package:flutterapp/service/toastservice.dart';
+import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
+import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 
 class Firestoreservice {
   final CollectionReference<Post> _postsRef = FirebaseFirestore.instance
@@ -431,6 +440,51 @@ class Firestoreservice {
         username: username,
       ),
     );
+  }
+
+  Future<void> runIfAuthorized(
+    BuildContext context,
+    FutureOr<void> Function() action,
+  ) async {
+    if (Authorized.isGuest) {
+      showDialog(
+        context: context,
+        barrierColor: AppColors.modalBarrier,
+        builder: (context) => const Guestrestrictionmodal(),
+      );
+    } else if (!Authorized.isAuthenticated) {
+      showDialog(
+        context: context,
+        barrierColor: AppColors.modalBarrier,
+        builder: (context) => const Restrictionmodal(),
+      );
+    } else {
+      await action();
+    }
+  }
+
+  Future<bool> submitWithUser({
+    required BuildContext context,
+    required String successMessage,
+    required String errorMessage,
+    required Future<void> Function(UserDto? userDto) action,
+    bool closeOnSuccess = true,
+  }) async {
+    bool succeeded = false;
+    await runIfAuthorized(context, () async {
+      succeeded = await Toastservice().useToast(
+        context,
+        successMessage,
+        errorMessage,
+        () async {
+          final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+          final userDto = await getUser(uid);
+          await action(userDto);
+        },
+        closeOnSuccess: closeOnSuccess,
+      );
+    });
+    return succeeded;
   }
 
   Future<UserDto?> getUser(String uid) async {

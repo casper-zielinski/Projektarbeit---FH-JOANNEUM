@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
-import 'package:flutterapp/service/toastservice.dart';
 import 'package:flutterapp/widgets/rectangleiconbutton.dart';
 
 class Postmodal extends StatefulWidget {
@@ -33,16 +32,12 @@ class _PostmodalState extends State<Postmodal> {
     if (text.isEmpty || _isSubmitting) return;
 
     setState(() => _isSubmitting = true);
-    final success = await Toastservice().useToast(
-      context,
-      'Post sent successfully',
-      'Error sending post',
-      () async {
-        final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-        final userDto = await Firestoreservice().getUser(uid);
-        await Firestoreservice().sendPost(userDto: userDto, text: text);
-      },
-      closeOnSuccess: true,
+    final success = await Firestoreservice().submitWithUser(
+      context: context,
+      successMessage: 'Post sent successfully',
+      errorMessage: 'Error sending post',
+      action: (userDto) =>
+          Firestoreservice().sendPost(userDto: userDto, text: text),
     );
 
     if (mounted) {

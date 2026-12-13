@@ -2,13 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
-import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/service/dto/reply.dart';
 import 'package:flutterapp/service/dto/replyto.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
-import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
 import 'package:flutterapp/widgets/modal/replymodal.dart';
-import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 import 'package:flutterapp/widgets/postfeed/postactionbutton.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -116,48 +113,24 @@ class SingleReply extends StatelessWidget {
                           )
                           ? AppColors.primaryBlue
                           : null,
-                      onPressed: () async {
-                        if (Authorized.isGuest) {
-                          showDialog(
-                            context: context,
-                            barrierColor: AppColors.modalBarrier,
-                            builder: (context) => const Guestrestrictionmodal(),
-                          );
-                        } else if (!Authorized.isAuthenticated) {
-                          showDialog(
-                            context: context,
-                            barrierColor: AppColors.modalBarrier,
-                            builder: (context) => const Restrictionmodal(),
-                          );
-                        } else {
-                          await Firestoreservice().likeReply(
-                            postId,
-                            commentId,
-                            reply.id ?? '',
-                            FirebaseAuth.instance.currentUser?.email ?? '',
-                          );
-                        }
-                      },
+                      onPressed: () => Firestoreservice().runIfAuthorized(
+                        context,
+                        () => Firestoreservice().likeReply(
+                          postId,
+                          commentId,
+                          reply.id ?? '',
+                          FirebaseAuth.instance.currentUser?.email ?? '',
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 PostActionButton(
                   icon: Icons.chat_bubble,
                   key: Appkeys.replyCommentButton,
-                  onPressed: () {
-                    if (Authorized.isGuest) {
-                      showDialog(
-                        context: context,
-                        barrierColor: AppColors.modalBarrier,
-                        builder: (context) => const Guestrestrictionmodal(),
-                      );
-                    } else if (!Authorized.isAuthenticated) {
-                      showDialog(
-                        context: context,
-                        barrierColor: AppColors.modalBarrier,
-                        builder: (context) => const Restrictionmodal(),
-                      );
-                    } else {
+                  onPressed: () => Firestoreservice().runIfAuthorized(
+                    context,
+                    () {
                       showDialog(
                         context: context,
                         barrierColor: AppColors.modalBarrier,
@@ -175,8 +148,8 @@ class SingleReply extends StatelessWidget {
                           ),
                         ),
                       );
-                    }
-                  },
+                    },
+                  ),
                 ),
               ],
             ),

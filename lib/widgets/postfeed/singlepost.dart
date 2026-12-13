@@ -2,12 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/appcolors.dart';
-import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/service/dto/post.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
 import 'package:flutterapp/widgets/modal/commentmodal.dart';
-import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
-import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 import 'package:flutterapp/widgets/postfeed/commentslist.dart';
 import 'package:flutterapp/widgets/postfeed/postactionbutton.dart';
 import 'package:flutterapp/widgets/postfeed/profileinfo.dart';
@@ -100,26 +97,13 @@ class _SinglepostState extends State<Singlepost> {
                         )
                         ? AppColors.primaryBlue
                         : null,
-                    onPressed: () async {
-                      if (Authorized.isGuest) {
-                        showDialog(
-                          context: context,
-                          barrierColor: AppColors.modalBarrier,
-                          builder: (context) => const Guestrestrictionmodal(),
-                        );
-                      } else if (!Authorized.isAuthenticated) {
-                        showDialog(
-                          context: context,
-                          barrierColor: AppColors.modalBarrier,
-                          builder: (context) => const Restrictionmodal(),
-                        );
-                      } else {
-                        await Firestoreservice().likePost(
-                          post.id ?? "",
-                          FirebaseAuth.instance.currentUser?.email ?? "",
-                        );
-                      }
-                    },
+                    onPressed: () => Firestoreservice().runIfAuthorized(
+                      context,
+                      () => Firestoreservice().likePost(
+                        post.id ?? "",
+                        FirebaseAuth.instance.currentUser?.email ?? "",
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -127,27 +111,16 @@ class _SinglepostState extends State<Singlepost> {
               PostActionButton(
                 icon: Icons.chat_bubble,
                 key: Appkeys.commentButton,
-                onPressed: () async {
-                  if (Authorized.isGuest) {
-                    showDialog(
-                      context: context,
-                      barrierColor: AppColors.modalBarrier,
-                      builder: (context) => const Guestrestrictionmodal(),
-                    );
-                  } else if (!Authorized.isAuthenticated) {
-                    showDialog(
-                      context: context,
-                      barrierColor: AppColors.modalBarrier,
-                      builder: (context) => const Restrictionmodal(),
-                    );
-                  } else {
+                onPressed: () => Firestoreservice().runIfAuthorized(
+                  context,
+                  () {
                     showDialog(
                       context: context,
                       barrierColor: AppColors.modalBarrier,
                       builder: (context) => Commentmodal(post: post),
                     );
-                  }
-                },
+                  },
+                ),
               ),
               PostActionButton(icon: Icons.visibility),
               PostActionButton(icon: Icons.bookmark_add),

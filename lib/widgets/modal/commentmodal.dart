@@ -4,7 +4,6 @@ import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/post.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
-import 'package:flutterapp/service/toastservice.dart';
 import 'package:flutterapp/widgets/rectangleiconbutton.dart';
 
 class Commentmodal extends StatefulWidget {
@@ -36,20 +35,15 @@ class _CommentmodalState extends State<Commentmodal> {
     if (text.isEmpty || _isSubmitting) return;
 
     setState(() => _isSubmitting = true);
-    final success = await Toastservice().useToast(
-      context,
-      'Comment posted successfully',
-      'Error sending comment',
-      () async {
-        final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-        final userDto = await Firestoreservice().getUser(uid);
-        await Firestoreservice().sendComment(
-          postId: widget.post.id ?? '',
-          userDto: userDto,
-          text: text,
-        );
-      },
-      closeOnSuccess: true,
+    final success = await Firestoreservice().submitWithUser(
+      context: context,
+      successMessage: 'Comment posted successfully',
+      errorMessage: 'Error sending comment',
+      action: (userDto) => Firestoreservice().sendComment(
+        postId: widget.post.id ?? '',
+        userDto: userDto,
+        text: text,
+      ),
     );
 
     if (mounted) {
