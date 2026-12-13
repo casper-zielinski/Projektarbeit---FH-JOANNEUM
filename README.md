@@ -18,12 +18,13 @@ Die App ist die Flutter-Referenzimplementierung für die anschließende Bachelor
 - Posts erstellen und in Echtzeit anzeigen
 - Kommentare zu Posts erstellen und in Echtzeit anzeigen
 - Antworten auf Kommentare, begrenzt auf eine Ebene (keine Antworten auf Antworten)
+- Likes für Posts, Kommentare und Antworten
 - Hell-/Dunkelmodus (Systemeinstellung bzw. Nutzerpräferenz)
 - Settings Screen zum Abmelden
 
 ## Nicht im Projektumfang
 
-- Likes, Reposten, Folgen, Speichern (Lesezeichen), Teilen sowie Bild-, GIF- und Standort-Anhänge sind in der UI nur als Platzhalter vorhanden und lösen keine Backend-Logik aus
+- Reposten, Folgen, Speichern (Lesezeichen), Teilen sowie Bild-, GIF- und Standort-Anhänge sind in der UI nur als Platzhalter vorhanden und lösen keine Backend-Logik aus
 - Verschachtelte Kommentare über eine Ebene hinaus
 - Moderation, Benachrichtigungen und Direktnachrichten
 
@@ -172,3 +173,45 @@ Fortschrittsbericht 1 auf Google Drive: [https://drive.google.com/file/d/1J2igD0
 </p>
 
 > Ab. 2 u. 3 Die Modals für's Anmelden und Registrieren
+
+##### Auth Flow
+
+| Feed ohne Anmeldung | Registrieren | Anmelden | Nach dem Login |
+|:---:|:---:|:---:|:---:|
+| <img src="./docs/images/feed_loggedout.png" alt="Feed ohne Anmeldung" width="200"> | <img src="./docs/images/signup.png" alt="Registrieren" width="200"> | <img src="./docs/images/login.png" alt="Anmelden" width="200"> | <img src="./docs/images/login_success.png" alt="Nach dem Login" width="200"> |
+
+> Ab. 4 bis 7 Der Auth Flow in der App
+
+### Bis zum 2. Fortschrittsbericht
+
+Fortschrittsbericht 2 auf Google Drive: [Link folgt](https://drive.google.com/)
+
+- Integrationstests zum Auth Flow gefixt: Beim 1. Fortschrittsbericht sind sie noch fehlgeschlagen, jetzt bestehen sie
+- Integrationstests zum Post Flow (Post, Comment, Reply): zuerst geschrieben und fehlgeschlagen, mit der Implementierung bestehen sie
+- Post, Comment und Reply mit Firestore Snapshot Listeners (Reply nur eine Ebene)
+- PostFeed Screen mit Posts, Kommentaren und Replies, der Feed zeigt Daten live an
+- Likes für Posts, Kommentare und Replies
+- Gastmodus im Frontend: Gäste können nur lesen, Schreib-Aktionen sind gesperrt (mit Test, dass ein Gast nicht schreiben kann)
+
+#### Demo
+
+Login, Post, Like und Kommentar auf einem echten Android-Gerät:
+
+<a href="./docs/videos/demo.mp4"><img src="./docs/videos/demo.gif" alt="Demo: Login, Post, Like und Kommentar" width="300"></a>
+
+Als Video: [MP4 im Repository](./docs/videos/demo.mp4) | [Google Drive](https://drive.google.com/file/d/14sMyQvQ8u7wGBxkTwpV1Y4LVcWfJFrSG/view?usp=sharing)
+
+#### Bilder
+
+| Post verfassen | Post mit Like | Kommentar verfassen | Kommentar unter dem Post |
+|:---:|:---:|:---:|:---:|
+| <img src="./docs/images/post_write.png" alt="Post verfassen" width="200"> | <img src="./docs/images/post_liked.png" alt="Post mit Like" width="200"> | <img src="./docs/images/comment_write.png" alt="Kommentar verfassen" width="200"> | <img src="./docs/images/comment_shown.png" alt="Kommentar unter dem Post" width="200"> |
+
+> Ab. 8 bis 11 Der Post Flow in der App
+
+### Nächste Schritte
+
+- Security Rules im Backend (Firestore)
+- Hell-/Dunkelmodus
+- Echtzeittest mit zwei Geräten
+- Bugfixing und Polishing
