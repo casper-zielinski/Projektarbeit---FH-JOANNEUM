@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/appcolors.dart';
 import 'package:flutterapp/constants/apppage.dart';
+import 'package:flutterapp/service/dto/authorized.dart';
+import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
+import 'package:flutterapp/widgets/modal/postmodal.dart';
+import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 import 'package:flutterapp/widgets/profilecontainer.dart';
 import 'package:flutterapp/widgets/rectangleiconbutton.dart';
 
@@ -74,7 +78,27 @@ class Sidebar extends StatelessWidget {
             RectangleIconbutton(
               buttonColor: Colors.black,
               icon: Icon(Icons.email, color: Colors.white),
-              onPressed: () {},
+              onPressed: () {
+                if (Authorized.isGuest) {
+                  showDialog(
+                    context: context,
+                    barrierColor: AppColors.modalBarrier,
+                    builder: (context) => const Guestrestrictionmodal(),
+                  );
+                } else if (!Authorized.isAuthenticated) {
+                  showDialog(
+                    context: context,
+                    barrierColor: AppColors.modalBarrier,
+                    builder: (context) => const Restrictionmodal(),
+                  );
+                } else {
+                  showDialog(
+                    context: context,
+                    barrierColor: AppColors.modalBarrier,
+                    builder: (context) => const Postmodal(),
+                  );
+                }
+              },
             ),
             Profilecontainer(user: user),
           ],

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
+import 'package:flutterapp/service/dto/authorized.dart';
+import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
+import 'package:flutterapp/widgets/modal/postmodal.dart';
+import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
 
 class Authenticatedfooter extends StatelessWidget {
   const Authenticatedfooter({super.key});
@@ -18,7 +22,27 @@ class Authenticatedfooter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              if (Authorized.isGuest) {
+                showDialog(
+                  context: context,
+                  barrierColor: AppColors.modalBarrier,
+                  builder: (context) => const Guestrestrictionmodal(),
+                );
+              } else if (!Authorized.isAuthenticated) {
+                showDialog(
+                  context: context,
+                  barrierColor: AppColors.modalBarrier,
+                  builder: (context) => const Restrictionmodal(),
+                );
+              } else {
+                showDialog(
+                  context: context,
+                  barrierColor: AppColors.modalBarrier,
+                  builder: (context) => const Postmodal(),
+                );
+              }
+            },
             icon: Icon(Icons.post_add),
             padding: EdgeInsets.all(6),
             color: AppColors.iconDefault,
