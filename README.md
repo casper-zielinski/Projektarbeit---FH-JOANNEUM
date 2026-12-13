@@ -184,7 +184,7 @@ Fortschrittsbericht 1 auf Google Drive: [https://drive.google.com/file/d/1J2igD0
 
 ### Bis zum 2. Fortschrittsbericht
 
-Fortschrittsbericht 2 auf Google Drive: [Link folgt](https://drive.google.com/)
+Fortschrittsbericht 2 auf Google Drive: [https://drive.google.com/file/d/1pNCxR1zWEnZnRi9ZZZouOmUvQTgJJ0e4/view?usp=sharing](https://drive.google.com/file/d/1pNCxR1zWEnZnRi9ZZZouOmUvQTgJJ0e4/view?usp=sharing)
 
 - Integrationstests zum Auth Flow gefixt: Beim 1. Fortschrittsbericht sind sie noch fehlgeschlagen, jetzt bestehen sie
 - Integrationstests zum Post Flow (Post, Comment, Reply): zuerst geschrieben und fehlgeschlagen, mit der Implementierung bestehen sie
