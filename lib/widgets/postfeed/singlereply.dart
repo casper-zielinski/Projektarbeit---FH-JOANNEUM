@@ -5,6 +5,7 @@ import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/service/dto/reply.dart';
 import 'package:flutterapp/service/dto/replyto.dart';
+import 'package:flutterapp/service/firestoreservice.dart';
 import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
 import 'package:flutterapp/widgets/modal/replymodal.dart';
 import 'package:flutterapp/widgets/modal/restrictionmodal.dart';
@@ -115,7 +116,7 @@ class SingleReply extends StatelessWidget {
                           )
                           ? AppColors.primaryBlue
                           : null,
-                      onPressed: () {
+                      onPressed: () async {
                         if (Authorized.isGuest) {
                           showDialog(
                             context: context,
@@ -127,6 +128,13 @@ class SingleReply extends StatelessWidget {
                             context: context,
                             barrierColor: AppColors.modalBarrier,
                             builder: (context) => const Restrictionmodal(),
+                          );
+                        } else {
+                          await Firestoreservice().likeReply(
+                            postId,
+                            commentId,
+                            reply.id ?? '',
+                            FirebaseAuth.instance.currentUser?.email ?? '',
                           );
                         }
                       },
