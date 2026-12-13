@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
+import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/constants/textconstants.dart';
 import 'package:flutterapp/service/firestoreservice.dart';
 import 'package:flutterapp/service/toastservice.dart';
@@ -33,6 +34,7 @@ class _PosterState extends State<Poster> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: Appkeys.poster,
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border, width: 2)),
@@ -57,6 +59,7 @@ class _PosterState extends State<Poster> {
               ),
               Expanded(
                 child: TextField(
+                  key: Appkeys.posterTextField,
                   controller: _textController,
                   minLines: 1,
                   maxLines: 8,
@@ -81,6 +84,7 @@ class _PosterState extends State<Poster> {
                   valueListenable: _textController,
                   builder: (context, value, child) {
                     return RectangleIconbutton(
+                      key: Appkeys.posterSubmitButton,
                       buttonColor: value.text.isNotEmpty
                           ? AppColors.info
                           : AppColors.secondary,

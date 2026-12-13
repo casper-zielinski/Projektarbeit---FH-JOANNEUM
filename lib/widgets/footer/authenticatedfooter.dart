@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutterapp/constants/appcolors.dart';
+import 'package:flutterapp/constants/appkeys.dart';
 import 'package:flutterapp/service/dto/authorized.dart';
 import 'package:flutterapp/widgets/modal/guestrestrictionmodal.dart';
 import 'package:flutterapp/widgets/modal/postmodal.dart';
@@ -22,6 +23,7 @@ class Authenticatedfooter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
+            key: Appkeys.openPostModalButton,
             onPressed: () {
               if (Authorized.isGuest) {
                 showDialog(

@@ -47,7 +47,13 @@ class _SinglepostState extends State<Singlepost> {
         children: [
           Row(
             children: [
-              Profileinfo(displayName: post.name, userName: post.username),
+              Flexible(
+                child: Profileinfo(
+                  key: Appkeys.postProfileName,
+                  displayName: post.name.isNotEmpty ? post.name : '?',
+                  userName: post.username,
+                ),
+              ),
             ],
           ),
           Row(
@@ -57,6 +63,7 @@ class _SinglepostState extends State<Singlepost> {
               Expanded(
                 child: Text(
                   post.text,
+                  key: Appkeys.postText,
                   style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
                   softWrap: true,
                 ),
@@ -80,7 +87,10 @@ class _SinglepostState extends State<Singlepost> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(post.likes.length.toString()),
+                  Text(
+                    post.likes.length.toString(),
+                    key: Appkeys.postLikeCount,
+                  ),
                   PostActionButton(
                     icon: Icons.thumb_up,
                     key: Appkeys.likeButton,
