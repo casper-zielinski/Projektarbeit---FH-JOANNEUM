@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterapp/constants/appkeys.dart';
+import 'package:flutterapp/service/toastservice.dart';
+
+Future<void> dismissToast(WidgetTester tester) async {
+  Toastservice.dismiss();
+  await tester.pump();
+}
 
 Future<void> toSettingsPage(WidgetTester tester) async {
   final settingsButton = find.byKey(Appkeys.settingsButton);
   await tester.ensureVisible(settingsButton);
   await tester.pumpAndSettle();
+  await dismissToast(tester);
   await tester.tap(settingsButton);
   await tester.pumpAndSettle();
 }
@@ -71,7 +78,8 @@ Future<void> logOut(WidgetTester tester) async {
 
   final logOutButton = find.byKey(Appkeys.logoutButton);
   await tester.ensureVisible(logOutButton);
-  await tester.pump();
+  await tester.pumpAndSettle();
+  await dismissToast(tester);
   await tester.tap(logOutButton);
 
   await pumpUntil(
@@ -95,6 +103,7 @@ Future<void> waitForAndTapFirst(
   final target = find.byKey(key).first;
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
+  await dismissToast(tester);
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
@@ -104,6 +113,7 @@ const String defaultTestPassword = 'secret1234!';
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
+  await dismissToast(tester);
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
